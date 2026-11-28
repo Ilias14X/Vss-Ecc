@@ -3,6 +3,8 @@ import secrets
 
 from curve import P256, INF, mul, mul_raw, validate_point, InvalidPoint
 import vss
+from ledger import Actor
+from tickets import TicketAlreadyUsed, TicketError, TicketRegistry, issue_ticket
 
 
 def _res(name, ok, detail):
@@ -58,6 +60,26 @@ def check_replay():
                 {"1re soumission": first, "rejouée": again, "autre session": other})
 
 
+def check_tickets():
+    dealer = Actor("dealer")
+    reg = TicketRegistry(dealer.pub_hex, "s1")
+    t = issue_ticket(dealer, "s1", 2, expiry=50)
+    first = bool(reg.consume(t, 2, now=10))
+    try:
+        reg.consume(t, 2, now=11)
+        second = "ACCEPTÉ (anormal)"
+    except TicketAlreadyUsed:
+        second = "refusé"
+    try:
+        reg.consume(issue_ticket(Actor("intrus"), "s1", 2, 50), 2, now=10)
+        forged = "ACCEPTÉ (anormal)"
+    except TicketError:
+        forged = "refusé"
+    return _res("Billets à usage unique signés par le dealer", first and second == "refusé" and forged == "refusé",
+                {"1er usage": "accepté", "2e usage": second, "billet signé par un intrus": forged,
+                 "hachages consommés": len(reg.consumed_hash)})
+
+
 def check_roundtrip(k=3, n=5):
     secret = secrets.randbelow(P256.n)
     coeffs, shares = vss.split_secret(secret, k, n, P256.n)
@@ -74,5 +96,5 @@ def check_roundtrip(k=3, n=5):
 
 
 def run_all():
-    fns = [check_pairs, check_curve, check_invalid_points, check_rustsec, check_replay, check_roundtrip]
+    fns = [check_pairs, check_curve, check_invalid_points, check_rustsec, check_replay, check_tickets, check_roundtrip]
     return [f() for f in fns]

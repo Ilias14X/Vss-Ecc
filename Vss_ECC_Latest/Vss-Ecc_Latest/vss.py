@@ -125,6 +125,29 @@ def verify_share(share, commitments, C, G, n_participants=None):
     return left_side == right_side
 
 
+def reconstruct_verified(submitted, commitments, k, n_participants, C=P256):
+    """
+    Reconstruction sûre : chaque part soumise est d'abord vérifiée contre les engagements (Feldman).
+    Renvoie (secret, indices acceptés, indices rejetés). Refuse s'il reste moins de k parts valides
+    ou si le secret obtenu ne vérifie pas d·G = C_0.
+    """
+    ok, bad = [], []
+    seen = set()
+    for share in submitted:
+        i = share[0]
+        if i in seen or not verify_share(share, commitments, C, C.G, n_participants):
+            bad.append(i)
+        else:
+            ok.append(share)
+        seen.add(i)
+    if len(ok) < k:
+        raise ValueError(f"seulement {len(ok)} part(s) valide(s) sur {k} nécessaires")
+    d = reconstruct_secret(ok[:k], C.n)
+    if mul(C, d, C.G) != commitments[0]:
+        raise ValueError("le secret reconstruit ne vérifie pas d·G = C_0")
+    return d, sorted(s[0] for s in ok), sorted(bad)
+
+
 class ReplayGuard:
     """
     Anti-rejeu : chaque soumission (session, indice, nonce) n'est acceptée qu'une fois.

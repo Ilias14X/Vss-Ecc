@@ -15,6 +15,9 @@ Le projet partage un secret (par exemple une clé privée) entre **n** participa
 | Engagements de Feldman | `vss.py` | C_j = a_j·G ; vérification s_i·G = Σ i^j·C_j |
 | Contrôle des paramètres | `check_params` | Rejette tout couple (k, n) tel que (n−1) mod (k−1) ≠ 0 |
 | Anti-rejeu | `ReplayGuard` | Une soumission (session, indice, nonce) n'est acceptée qu'une fois |
+| Billets d'authentification | `tickets.py`, `consumedHash` du contrat | Jeton à usage unique signé par le dealer ; son hachage est stocké une fois consommé |
+| Registre et preuve de fraude | `ledger.py`, `fraud.py` | Journal chaîné et signé ; accusation prouvée par la part signée du dealer |
+| Contrat Solidity | `hardhat/contracts/` | Engagements, preuve de fraude, billets, signature ECDSA P-256 vérifiée on-chain |
 | Démonstration | `main.py` | Partage, vérification de chaque part, reconstruction du secret |
 | Interface web locale | `gui.py`, `web/index.html`, `checks.py` | Contrôle pas à pas et vérifications automatiques, pour la relecture |
 
@@ -50,12 +53,29 @@ Les scripts créent `.venv`, installent `requirements.txt`, lancent les tests et
 python3 -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-python3 -m pytest -q tests       # 25 tests
+python3 -m pytest -q tests       # 37 tests
 python3 main.py                  # démonstration de bout en bout
 python3 check.py                 # partage et reconstruction d'un petit secret
 ```
 
 Sur Windows, si PowerShell refuse le script : `Set-ExecutionPolicy -Scope Process Bypass`.
+
+## Billets d'authentification
+
+En plus de l'anti-rejeu, une authentification exige un **billet** : un jeton signé par le dealer pour (session, titulaire, nonce, expiration). À la consommation, le registre vérifie la signature, la session, le titulaire et l'expiration, puis stocke le **hachage** du billet (`consumed_hash` en Python, `mapping consumedHash` dans le contrat). Un deuxième usage est refusé. Dans le contrat, le titulaire est `msg.sender` : un billet intercepté ne sert à personne d'autre. Le billet est dépensé même si la signature d'authentification est refusée (une tentative par billet).
+
+## Les cinq cas de test
+
+`tests/test_scenarios.py` : (1) nominal, (2) participant malveillant, (3) seuil insuffisant (k − 1 parts), (4) dealer malveillant (part invalide, accusation fausse ou forgée, équivocation, degré trop élevé), (5) traçabilité (journal chaîné, rédaction, altération détectée). Le contrat est testé dans `hardhat/test/registry.test.js`.
+
+## Contrat Solidity
+
+```bash
+cd hardhat
+npm install
+python3 gen_vectors.py      # génère test/vectors.json avec le code Python
+npx hardhat test            # 12 tests
+```
 
 ## Interface graphique (pour la relecture)
 
@@ -73,8 +93,11 @@ vss.py                 Shamir, Lagrange, Feldman, check_params, ReplayGuard
 main.py                démonstration de bout en bout
 check.py               vérification rapide du partage et de la reconstruction
 gui.py, checks.py      interface web locale et contrôles automatiques
+tickets.py             billets à usage unique
+ledger.py, fraud.py    journal chaîné, preuve de fraude
+hardhat/               contrat CommitmentRegistry, P256, tests
 web/index.html         page de l'interface
-tests/test_security.py 25 tests (paramètres, points invalides, Feldman, RUSTSEC, rejeu, interface)
+tests/test_security.py 37 tests (paramètres, points invalides, Feldman, RUSTSEC, rejeu, billets, cinq cas, interface)
 requirements.txt       cryptography, pytest
 setup.sh, setup.ps1    création de l'environnement
 .vscode/               réglages pytest, lancement et extensions recommandées

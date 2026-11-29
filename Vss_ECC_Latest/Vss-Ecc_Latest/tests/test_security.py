@@ -7,12 +7,13 @@ from vss import (check_params, split_secret, reconstruct_secret, generate_feldma
                  verify_share, random_coefficient, ReplayGuard)
 
 
-@pytest.mark.parametrize("t,n", [(3, 5), (5, 9), (11, 21), (21, 41), (51, 101)])
+@pytest.mark.parametrize("t,n", [(3, 4), (3, 6), (4, 8), (5, 10), (10, 20), (20, 50)])
 def test_couples_valides(t, n):
-    assert check_params(t, n)["(n-1) mod (k-1)"] == 0
+    r = check_params(t, n)["(n-1) mod (k-1)"]
+    assert r != 0 and r == (n - 1) % (t - 1)
 
 
-@pytest.mark.parametrize("t,n", [(10, 20), (20, 50), (4, 8), (3, 6), (2, 1), (1, 5), (0, 5)])
+@pytest.mark.parametrize("t,n", [(3, 5), (5, 9), (11, 21), (3, 7), (2, 7), (4, 4), (2, 1), (1, 5), (0, 5)])
 def test_couples_rejetes(t, n):
     with pytest.raises(ValueError):
         check_params(t, n)
@@ -55,29 +56,29 @@ def test_attaque_courbe_invalide():
 
 
 def test_engagement_malveillant_refuse_par_verify():
-    coeffs, shares = split_secret(777, 3, 5, P256.n)
+    coeffs, shares = split_secret(777, 3, 6, P256.n)
     comms = generate_feldman_commitments(coeffs, P256, P256.G)
-    assert all(verify_share(s, comms, P256, P256.G, 5) for s in shares)
+    assert all(verify_share(s, comms, P256, P256.G, 6) for s in shares)
     bad = list(comms)
     bad[1] = (5, 7)                                   # point hors courbe
-    assert not verify_share(shares[0], bad, P256, P256.G, 5)
+    assert not verify_share(shares[0], bad, P256, P256.G, 6)
     bad[1] = INF
-    assert not verify_share(shares[0], bad, P256, P256.G, 5)
+    assert not verify_share(shares[0], bad, P256, P256.G, 6)
 
 
 def test_parts_invalides_refusees():
-    coeffs, shares = split_secret(777, 3, 5, P256.n)
+    coeffs, shares = split_secret(777, 3, 6, P256.n)
     comms = generate_feldman_commitments(coeffs, P256, P256.G)
     x, y = shares[1]
-    assert not verify_share((x, (y + 1) % P256.n), comms, P256, P256.G, 5)   # part modifiée
-    assert not verify_share((0, y), comms, P256, P256.G, 5)                  # indice 0
-    assert not verify_share((6, y), comms, P256, P256.G, 5)                  # indice > n
-    assert not verify_share((x, P256.n), comms, P256, P256.G, 5)             # part hors de [0, q)
+    assert not verify_share((x, (y + 1) % P256.n), comms, P256, P256.G, 6)   # part modifiée
+    assert not verify_share((0, y), comms, P256, P256.G, 6)                  # indice 0
+    assert not verify_share((7, y), comms, P256, P256.G, 6)                  # indice > n
+    assert not verify_share((x, P256.n), comms, P256, P256.G, 6)             # part hors de [0, q)
 
 
 def test_reconstruction_ok():
-    coeffs, shares = split_secret(424242, 3, 5, P256.n)
-    assert reconstruct_secret([shares[0], shares[2], shares[4]], P256.n) == 424242
+    coeffs, shares = split_secret(424242, 3, 6, P256.n)
+    assert reconstruct_secret([shares[0], shares[2], shares[5]], P256.n) == 424242
 
 
 def test_rustsec_2024_0398_zero_possible_et_uniforme():
@@ -86,7 +87,7 @@ def test_rustsec_2024_0398_zero_possible_et_uniforme():
     seen = {random_coefficient(q) for _ in range(2000)}
     assert seen == set(range(q))
     # borne basse : les coefficients de split_secret sont dans [0, q-1]
-    coeffs, _ = split_secret(1, 3, 5, P256.n)
+    coeffs, _ = split_secret(1, 3, 6, P256.n)
     assert all(0 <= c < P256.n for c in coeffs)
 
 

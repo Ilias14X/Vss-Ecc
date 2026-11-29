@@ -1,4 +1,4 @@
-"""Génère test/vectors.json avec le code Python du projet (session (3,5), signature ECDSA P-256 du défi)."""
+"""Génère test/vectors.json avec le code Python du projet (sessions (3,6) et (4,8), signature ECDSA P-256 du défi)."""
 import hashlib, json, os, secrets, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from cryptography.hazmat.primitives import hashes
@@ -13,7 +13,7 @@ def comp(P):
 
 
 out = {"sessions": {}}
-for k, n in [(3, 5), (5, 9)]:
+for k, n in [(3, 6), (4, 8)]:
     d = secrets.randbelow(C.n - 1) + 1
     coeffs, shares = split_secret(d, k, n, C.n)
     comms = generate_feldman_commitments(coeffs, C, C.G)

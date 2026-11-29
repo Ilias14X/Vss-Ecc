@@ -14,7 +14,7 @@ from tickets import TicketAlreadyUsed, TicketRegistry, issue_ticket
 from vss import (eval_poly, generate_feldman_commitments, reconstruct_secret, reconstruct_verified,
                  split_secret, verify_share)
 
-K, N = 3, 5                                   # (5 - 1) mod (3 - 1) = 0
+K, N = 3, 6                                   # (6 - 1) mod (3 - 1) = 1, différent de 0 : couple accepté
 
 
 def setup_session(sid="s1"):
@@ -53,9 +53,10 @@ def test_cas2_participant_malveillant():
     d, ok, bad = reconstruct_verified(cheat, comms, K, N)      # avec contrôle : la fausse part est écartée
     assert d == secret and bad == [2] and 2 not in ok
     cheat[3] = (4, (cheat[3][1] + 5) % P256.n)
-    d, ok, bad = reconstruct_verified(cheat, comms, K, N)      # n - k = 2 fausses parts tolérées
-    assert d == secret and bad == [2, 4]
-    cheat[4] = (5, (cheat[4][1] + 9) % P256.n)                 # 3 fausses parts : refus net
+    cheat[4] = (5, (cheat[4][1] + 7) % P256.n)
+    d, ok, bad = reconstruct_verified(cheat, comms, K, N)      # n - k = 3 fausses parts tolérées
+    assert d == secret and bad == [2, 4, 5]
+    cheat[5] = (6, (cheat[5][1] + 9) % P256.n)                 # 4 fausses parts : il reste k - 1 parts valides, refus net
     with pytest.raises(ValueError):
         reconstruct_verified(cheat, comms, K, N)
     dup = [shares[0], shares[0], shares[1]]                    # une part soumise deux fois ne compte qu'une fois

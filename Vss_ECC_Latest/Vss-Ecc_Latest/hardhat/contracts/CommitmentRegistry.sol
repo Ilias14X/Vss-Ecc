@@ -51,8 +51,9 @@ contract CommitmentRegistry {
 
     /// @param commitments k points P-256 compressés (33 octets) : C_0 = Q, C_1, ..., C_{k-1}.
     function deal(bytes32 sid, uint16 t, uint16 n, uint64 windowBlocks, bytes calldata commitments) external {
-        // contrainte du cahier des charges : (n - 1) mod (k - 1) == 0, vérifiée à chaque partage ; sinon rejet
-        if (t < 2 || t > n || (n - 1) % (t - 1) != 0) revert BadParams();
+        // contrainte de l'encadrante : on REJETTE tout (k, n) tel que (n - 1) mod (k - 1) == 0 (reste non nul exigé).
+        // Conséquence : k = 2 est toujours rejeté ((n - 1) mod 1 = 0), de même que k = n.
+        if (t < 2 || t > n || (n - 1) % (t - 1) == 0) revert BadParams();
         if (commitments.length != uint256(t) * 33) revert BadCommitments();
         if (sessions[sid].dealer != address(0)) revert BadParams();
         for (uint256 j = 0; j < t; ++j) {

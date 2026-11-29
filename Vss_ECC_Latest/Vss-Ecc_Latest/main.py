@@ -7,9 +7,9 @@ def run_e2e_simulation():
     print("==================================================")
 
     # 1. Paramètres du système (Seuil t, et nombre de participants n)
-    # Règle : (n_participants - 1) % (t - 1) == 0, appliquée par check_params (ici 4 % 2 == 0).
+    # Règle : (n_participants - 1) % (t - 1) != 0, appliquée par check_params (ici 5 % 2 = 1).
     t = 3
-    n_participants = 5
+    n_participants = 6
     
     # Simuler un secret (ex: un entier représentant une clé privée valide < P256.n)
     secret_key = 0x123456789abcdef123456789abcdef

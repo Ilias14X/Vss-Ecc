@@ -13,9 +13,10 @@ MAX_T, MAX_N = 256, 1024
 
 def check_params(t, n_participants):
     """
-    Règle de l'encadrante : (n - 1) mod (k - 1) = 0, avec k = seuil (t ici) et n = nombre de
-    participants. Tout couple qui ne la respecte pas est REJETÉ (aucun mode permissif).
-    Couples valides : n = m*(k - 1) + 1, par ex. (3,5), (5,9), (11,21). Rejetés : (10,20), (4,8).
+    Règle de l'encadrante : on REJETTE tout couple tel que (n - 1) mod (k - 1) == 0, c'est-à-dire qu'on
+    exige (n - 1) mod (k - 1) != 0, avec k = seuil (t ici) et n = nombre de participants.
+    Aucun mode permissif. Valides : (3,4), (3,6), (4,8), (5,10), (10,20), (20,50).
+    Rejetés : (3,5), (5,9), (11,21), (3,7), et tout k = 2 (car (n - 1) mod 1 = 0), ainsi que k = n.
     """
     for name, v in (("t", t), ("n", n_participants)):
         if type(v) is not int:
@@ -24,11 +25,12 @@ def check_params(t, n_participants):
         raise ValueError("il faut 2 <= t <= n")
     if t > MAX_T or n_participants > MAX_N:
         raise ValueError(f"bornes dépassées (t <= {MAX_T}, n <= {MAX_N})")
-    if (n_participants - 1) % (t - 1) != 0:
+    reste = (n_participants - 1) % (t - 1)
+    if reste == 0:
         raise ValueError(
-            f"Paramètres invalides : (n - 1) mod (k - 1) = {(n_participants - 1) % (t - 1)} != 0 "
-            f"pour k = {t}, n = {n_participants}.")
-    return {"k": t, "n": n_participants, "(n-1) mod (k-1)": 0}
+            f"Paramètres rejetés : (n - 1) mod (k - 1) = 0 pour k = {t}, n = {n_participants} "
+            f"(il faut un reste différent de 0).")
+    return {"k": t, "n": n_participants, "(n-1) mod (k-1)": reste}
 
 
 def random_coefficient(prime):

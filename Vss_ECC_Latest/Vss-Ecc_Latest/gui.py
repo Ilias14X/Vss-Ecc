@@ -26,7 +26,7 @@ def api_params(d):
     try:
         return {"ok": True, **vss.check_params(k, n)}
     except ValueError as e:
-        return {"ok": False, "error": str(e), "reste": (n - 1) % (k - 1) if k > 1 else None}
+        return {"ok": False, "error": str(e), "reste": (n - 1) % (k - 1) if k > 1 else 0}
 
 
 def api_share(d):

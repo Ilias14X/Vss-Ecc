@@ -78,18 +78,18 @@ pre{background:#0d2029;border:1px solid #1d3945;border-radius:10px;color:#d7e8e4
 
 <section id="s1">
 <h2 data-step="1">Paramètres (k, n)</h2>
-<p class="help">k = seuil, n = nombre de participants. Règle : (n − 1) mod (k − 1) = 0. Tout autre couple est rejeté.</p>
+<p class="help">k = seuil, n = nombre de participants. Règle : on rejette tout couple tel que (n − 1) mod (k − 1) = 0 (le reste doit être différent de 0).</p>
 <div class="row">
 <label>k (seuil)<input type="number" id="k" value="3" min="1"></label>
-<label>n (participants)<input type="number" id="n" value="5" min="1"></label>
+<label>n (participants)<input type="number" id="n" value="6" min="1"></label>
 <span id="pbadge" class="badge"></span>
 </div>
 <div>
-<button class="ghost" onclick="setKN(3,5)">(3,5)</button>
-<button class="ghost" onclick="setKN(5,9)">(5,9)</button>
-<button class="ghost" onclick="setKN(11,21)">(11,21)</button>
-<button class="ghost" onclick="setKN(10,20)">(10,20) invalide</button>
-<button class="ghost" onclick="setKN(4,8)">(4,8) invalide</button>
+<button class="ghost" onclick="setKN(3,6)">(3,6)</button>
+<button class="ghost" onclick="setKN(4,8)">(4,8)</button>
+<button class="ghost" onclick="setKN(10,20)">(10,20)</button>
+<button class="ghost" onclick="setKN(3,5)">(3,5) rejeté</button>
+<button class="ghost" onclick="setKN(5,9)">(5,9) rejeté</button>
 </div>
 <div id="pmsg" class="msg"></div>
 </section>
@@ -133,7 +133,7 @@ pre{background:#0d2029;border:1px solid #1d3945;border-radius:10px;color:#d7e8e4
 
 <section id="s6">
 <h2 data-step="6">Vérifications automatiques</h2>
-<p class="help">Rejoue les contrôles clés : contrainte (n−1) mod (k−1), cofacteur, points invalides, RUSTSEC-2024-0398, anti-rejeu, partage complet.</p>
+<p class="help">Rejoue les contrôles clés : contrainte (n−1) mod (k−1) ≠ 0, cofacteur, points invalides, RUSTSEC-2024-0398, anti-rejeu, partage complet.</p>
 <button onclick="doChecks()">Tout vérifier</button>
 <button class="ghost" onclick="doTests()">Lancer les tests pytest</button>
 <div id="checkOut"></div>
@@ -157,7 +157,7 @@ async function checkParams(){
   const r=await api("/api/params",{k,n});
   $("pbadge").className="badge "+(r.ok?"ok":"ko");
   $("pbadge").textContent=r.ok?"Valide":"Rejeté";
-  $("pmsg").textContent=r.ok?`(n − 1) mod (k − 1) = (${n} − 1) mod (${k} − 1) = 0`:(r.error||"");
+  $("pmsg").textContent=r.ok?`(n − 1) mod (k − 1) = (${n} − 1) mod (${k} − 1) = ${r["(n-1) mod (k-1)"]} ≠ 0 : accepté`:(r.error||"");
 }
 $("k").oninput=$("n").oninput=checkParams;
 async function doShare(){

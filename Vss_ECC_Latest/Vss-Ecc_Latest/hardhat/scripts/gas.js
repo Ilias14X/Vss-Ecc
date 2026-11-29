@@ -16,6 +16,10 @@ const V = require("../test/vectors.json");
     const sg = dealer.signingKey.sign(await reg.ticketDigest(id, alice.address, nonce, expiry));
     const a = await (await reg.connect(alice).authenticate(id, S.challenge, BigInt(S.r), BigInt(S.s), S.commitments,
       { nonce, expiry, v: sg.v, r: sg.r, s: sg.s })).wait();
-    console.log(`(${S.t},${S.n}) deal ${d.gasUsed} | authenticate+billet ${a.gasUsed}`);
+    const hash = (await reg.sessions(id)).commitHash;
+    const bad = BigInt(S.shares["2"]) + 1n;
+    const ps = dealer.signingKey.sign(await reg.shareDigest(id, 2, bad, hash));
+    const f = await (await reg.connect(alice).accuse(id, 2, bad, S.commitments, ps.v, ps.r, ps.s)).wait();
+    console.log(`(${S.t},${S.n}) deal ${d.gasUsed} | authenticate+billet ${a.gasUsed} | accuse ${f.gasUsed}`);
   }
 })();

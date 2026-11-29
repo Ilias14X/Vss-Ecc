@@ -1,0 +1,128 @@
+[
+ {
+  "k": 3,
+  "n": 6,
+  "(n-1) mod (k-1)": 1,
+  "partage": [
+   0.01,
+   0.01
+  ],
+  "engagements": [
+   14.88,
+   0.15
+  ],
+  "verif_1_part": [
+   5.11,
+   0.03
+  ],
+  "reconstruction": [
+   0.01,
+   0.0
+  ],
+  "octets_engagements": 99,
+  "verif_n_parts": [
+   29.71,
+   0.32
+  ]
+ },
+ {
+  "k": 5,
+  "n": 10,
+  "(n-1) mod (k-1)": 1,
+  "partage": [
+   0.01,
+   0.0
+  ],
+  "engagements": [
+   24.39,
+   0.13
+  ],
+  "verif_1_part": [
+   5.25,
+   0.15
+  ],
+  "reconstruction": [
+   0.01,
+   0.0
+  ],
+  "octets_engagements": 165,
+  "verif_n_parts": [
+   53.99,
+   0.66
+  ]
+ },
+ {
+  "k": 11,
+  "n": 22,
+  "(n-1) mod (k-1)": 1,
+  "partage": [
+   0.04,
+   0.0
+  ],
+  "engagements": [
+   53.99,
+   0.98
+  ],
+  "verif_1_part": [
+   6.0,
+   0.13
+  ],
+  "reconstruction": [
+   0.03,
+   0.01
+  ],
+  "octets_engagements": 363,
+  "verif_n_parts": [
+   176.49,
+   0.4
+  ]
+ },
+ {
+  "k": 21,
+  "n": 42,
+  "(n-1) mod (k-1)": 1,
+  "partage": [
+   0.11,
+   0.02
+  ],
+  "engagements": [
+   113.88,
+   20.84
+  ],
+  "verif_1_part": [
+   8.37,
+   0.06
+  ],
+  "reconstruction": [
+   0.12,
+   0.01
+  ],
+  "octets_engagements": 693,
+  "verif_n_parts": [
+   853.12,
+   12.69
+  ]
+ },
+ {
+  "k": 51,
+  "n": 102,
+  "(n-1) mod (k-1)": 1,
+  "partage": [
+   0.56,
+   0.03
+  ],
+  "engagements": [
+   251.8,
+   0.77
+  ],
+  "verif_1_part": [
+   25.54,
+   0.38
+  ],
+  "reconstruction": [
+   0.93,
+   0.05
+  ],
+  "octets_engagements": 1683
+ }
+]

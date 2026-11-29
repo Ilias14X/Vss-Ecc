@@ -3,7 +3,7 @@ const { expect } = require("chai");
 const { ethers } = require("hardhat");
 const V = require("./vectors.json");
 
-const S = V.sessions["3,5"];
+const S = V.sessions["3,6"];
 const sid = (s) => ethers.id(s);
 const big = (h) => BigInt(h);
 
@@ -45,21 +45,25 @@ describe("CommitmentRegistry", () => {
   }
   const auth = (c, id, t, sBump = 0n) => c.authenticate(id, S.challenge, big(S.r), big(S.s) + sBump, S.commitments, t);
 
-  it("rejette (n-1) mod (k-1) != 0 : couples (10,20), (4,8), (3,6)", async () => {
-    for (const [k, n] of [[10, 20], [4, 8], [3, 6]]) {
+  it("rejette tout couple avec (n-1) mod (k-1) = 0 : (3,5), (5,9), (11,21), (2,7), (4,4)", async () => {
+    for (const [k, n] of [[3, 5], [5, 9], [11, 21], [2, 7], [4, 4]]) {
       await reverts(asDealer().deal(sid(`bad${k}`), k, n, 50, "0x" + "02".repeat(33 * k)), "BadParams");
     }
   });
 
-  it("accepte un couple valide, refuse un engagement hors courbe", async () => {
+  it("accepte un couple dont le reste (n-1) mod (k-1) est non nul : (3,6)", async () => {
     await deal("ok");
+    expect((await reg.sessions(sid("ok"))).t).to.equal(3n);
+  });
+
+  it("refuse un engagement hors courbe", async () => {
     const p = 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFn;
     const b = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604Bn;
     const pw = (a, e) => { let r = 1n; a %= p; while (e > 0n) { if (e & 1n) r = (r * a) % p; a = (a * a) % p; e >>= 1n; } return r; };
     let x = 1n;
     while (pw((x * x * x - 3n * x + b + p) % p, (p - 1n) / 2n) === 1n) x++;
     const bad = "0x02" + x.toString(16).padStart(64, "0") + S.commitments.slice(2 + 66);
-    await reverts(asDealer().deal(sid("off"), 3, 5, 50, bad), "InvalidPoint");
+    await reverts(asDealer().deal(sid("off"), S.t, S.n, 50, bad), "InvalidPoint");
   });
 
   it("Cas 1 nominal : billet consommé, signature ECDSA vérifiée par le contrat", async () => {

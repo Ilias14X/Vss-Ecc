@@ -12,8 +12,8 @@ def _res(name, ok, detail):
 
 
 def check_pairs():
-    good = [(3, 5), (5, 9), (11, 21), (21, 41), (51, 101)]
-    bad = [(10, 20), (20, 50), (4, 8), (3, 6)]
+    good = [(3, 4), (3, 6), (4, 8), (5, 10), (10, 20), (20, 50)]
+    bad = [(3, 5), (5, 9), (11, 21), (3, 7), (2, 7), (4, 4)]
     ok_good = all(vss.check_params(k, n) for k, n in good)
     rejected = []
     for k, n in bad:
@@ -21,7 +21,7 @@ def check_pairs():
             vss.check_params(k, n)
         except ValueError:
             rejected.append((k, n))
-    return _res("Contrainte (n-1) mod (k-1) = 0", ok_good and rejected == bad,
+    return _res("Contrainte : rejet si (n-1) mod (k-1) = 0", ok_good and rejected == bad,
                 f"acceptés {good} ; rejetés {rejected}")
 
 
@@ -80,17 +80,17 @@ def check_tickets():
                  "hachages consommés": len(reg.consumed_hash)})
 
 
-def check_roundtrip(k=3, n=5):
+def check_roundtrip(k=3, n=6):
     secret = secrets.randbelow(P256.n)
     coeffs, shares = vss.split_secret(secret, k, n, P256.n)
     comms = vss.generate_feldman_commitments(coeffs, P256, P256.G)
     valid = all(vss.verify_share(s, comms, P256, P256.G, n) for s in shares)
-    got = vss.reconstruct_secret([shares[0], shares[2], shares[4]], P256.n)
+    got = vss.reconstruct_secret([shares[0], shares[2], shares[5]], P256.n)
     x, y = shares[1]
     tampered = vss.verify_share((x, (y + 1) % P256.n), comms, P256, P256.G, n)
     few = vss.reconstruct_secret(shares[:k - 1], P256.n)
     ok = valid and got == secret and not tampered and few != secret
-    return _res("Partage, Feldman, reconstruction (k, n) = (3, 5)", ok,
+    return _res("Partage, Feldman, reconstruction (k, n) = (3, 6)", ok,
                 {"toutes les parts valides": valid, "reconstruction avec 3 parts exacte": got == secret,
                  "part modifiée détectée": not tampered, "k-1 parts ne donnent pas le secret": few != secret})
 

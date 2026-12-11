@@ -21,7 +21,7 @@ print(f"Secret reconstruit : {recovered_secret}")
 assert recovered_secret == secret_test
 print("[+] Succès : Le secret a été parfaitement reconstruit !")
 
-
+#for commitement
 """def run_checks():
     print("==================================================")
     print("  LANCEMENT DES VALIDATIONS - COURBE P-256 (curve.py)")

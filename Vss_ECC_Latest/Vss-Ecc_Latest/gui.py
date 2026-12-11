@@ -39,7 +39,7 @@ def api_share(d):
     comms = vss.generate_feldman_commitments(coeffs, P256, P256.G)
     return {"ok": True, "secret": hex(secret), "coeffs": [hex(c) for c in coeffs],
             "shares": [[x, hex(y)] for x, y in shares],
-            "commitments": [[hex(c[0]), hex(c[1])] for c in comms]}
+            "commitments": [[hex(c[0]), hex(c[1])] for c in comms]} # pyright: ignore[reportOptionalSubscript]
 
 
 def _shares(d):

@@ -11,10 +11,10 @@
   --ok:#17734d;--okbg:#e9f5ef;--ko:#a33a32;--kobg:#f9ecea;
   --shadow:0 12px 32px rgba(25,49,66,.08)
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0d171d;--card:#14232b;--ink:#edf4f1;--mute:#9fb0b7;--line:#29404a;--navy:#09161d;--navy-2:#183e50;--acc:#63c6b7;--acc-light:#183a38;--ok:#79cea5;--okbg:#173729;--ko:#ff9b91;--kobg:#412421;--shadow:0 12px 32px rgba(0,0,0,.22)}
-}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d171d;--card:#14232b;--ink:#edf4f1;--mute:#9fb0b7;--line:#29404a;--navy:#09161d;--navy-2:#183e50;--acc:#63c6b7;--acc-light:#183a38;--ok:#79cea5;--okbg:#173729;--ko:#ff9b91;--kobg:#412421;--shadow:0 12px 32px rgba(0,0,0,.22)}
 *{box-sizing:border-box}
+.hero .eyebrow{padding-right:76px}
+.mode{position:absolute;top:16px;right:16px;z-index:1;margin:0;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);box-shadow:none}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 85% 8%,rgba(19,125,115,.09),transparent 24%),radial-gradient(circle at 8% 70%,rgba(27,73,101,.06),transparent 28%)}
@@ -59,14 +59,23 @@ pre{background:#0d2029;border:1px solid #1d3945;border-radius:10px;color:#d7e8e4
 #recChoices input{accent-color:var(--acc)}
 @media(max-width:650px){main{padding:12px 12px 48px}.hero{padding:24px 20px;border-radius:14px}h1{font-size:27px}.sub{font-size:13px}section{padding:16px}input[type=text],input[type=number]{width:100%}.row label{width:100%}.step-nav{margin-top:12px}}
 </style>
+<script>
+(()=>{let t;try{t=localStorage.getItem("theme")}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");})();
+</script>
 </head>
+
 <body>
 <main>
 <header class="hero">
+<button type="button" class="mode" id="mode"></button>
 <span class="eyebrow">Laboratoire cryptographique</span>
 <h1>Vss_ECC</h1>
 <p class="sub">Partage de secret vérifiable sur P-256<br>Shamir + engagements de Feldman.</p>
 </header>
+
+<p class="intro">Un secret est découpé en plusieurs parts. Il faut en réunir un nombre minimum pour le retrouver, et chacun peut vérifier que sa part est correcte.</p>
+
 <nav class="step-nav" aria-label="Sections">
 <a href="#s1">Paramètres</a>
 <a href="#s2">Partage</a>
@@ -104,7 +113,7 @@ pre{background:#0d2029;border:1px solid #1d3945;border-radius:10px;color:#d7e8e4
 
 <section id="s3">
 <h2 data-step="3">Vérification par chaque participant (Feldman)</h2>
-<p class="help">Test : s<sub>i</sub>·G = Σ i<sup>j</sup>·C<sub>j</sub>. Cochez « corrompre » pour modifier une part (+1) et voir la détection.</p>
+<p class="help">Chaque participant vérifie que la part qu'il a reçue est correcte, sans connaître le secret. Pour essayer, cochez « corrompre » à côté d'une part pour la modifier légèrement, puis cliquez sur « Vérifier toutes les parts » : elle sera signalée comme invalide.</p>
 <button onclick="doVerify()" id="vbtn" disabled>Vérifier toutes les parts</button>
 <div id="verifyOut"></div>
 </section>
@@ -119,7 +128,7 @@ pre{background:#0d2029;border:1px solid #1d3945;border-radius:10px;color:#d7e8e4
 
 <section id="s5">
 <h2 data-step="5">Validation d'un point de courbe</h2>
-<p class="help">P-256 a un cofacteur 1 : tout point valide autre que l'infini est d'ordre q. Un point hors courbe ou d'une autre courbe est refusé.</p>
+<p class="help">Les calculs utilisent des points d'une courbe mathématique appelée P-256. Cet outil vérifie qu'un point appartient bien à cette courbe, et refuse les autres.</p>
 <div class="row">
 <label>x (0x…)<input type="text" id="px" class="wide" style="width:300px"></label>
 <label>y (0x…)<input type="text" id="py" class="wide" style="width:300px"></label>
@@ -133,12 +142,13 @@ pre{background:#0d2029;border:1px solid #1d3945;border-radius:10px;color:#d7e8e4
 
 <section id="s6">
 <h2 data-step="6">Vérifications automatiques</h2>
-<p class="help">Rejoue les contrôles clés : contrainte (n−1) mod (k−1) ≠ 0, cofacteur, points invalides, RUSTSEC-2024-0398, anti-rejeu, partage complet.</p>
+<p class="help">Lance des contrôles automatiques pour vérifier que le programme fonctionne et résiste aux erreurs connues : mauvais paramètres, points invalides, réutilisation d'anciennes données.</p>
 <button onclick="doChecks()">Tout vérifier</button>
 <button class="ghost" onclick="doTests()">Lancer les tests pytest</button>
 <div id="checkOut"></div>
 <pre id="testOut" hidden></pre>
 </section>
+<footer style="text-align:center;color:var(--mute);font-size:12px;margin-top:28px">© 2026 Aya. Tous droits réservés.</footer>
 </main>
 
 <script>
@@ -217,6 +227,14 @@ async function doTests(){
   const r=await api("/api/tests");
   el.textContent=(r.ok?"RÉUSSI\n":"ÉCHEC\n")+(r.output||r.error||"");
 }
+function showMode(){$("mode").textContent=document.documentElement.dataset.theme==="dark"?"☀ Jour":"☾ Nuit";}
+$("mode").onclick=()=>{
+  const t=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem("theme",t)}catch(e){}
+  showMode();
+};
+showMode();
 presetG();checkParams();
 </script>
 </body>

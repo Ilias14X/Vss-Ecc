@@ -124,14 +124,17 @@ assert reconstruct_secret([shares[0], shares[2], shares[4]], P256.n) == 424242
 - Les engagements de Feldman cachent le secret seulement computationnellement (Q = d·G est public).
 - L'arithmétique modulaire est en entiers Python, donc non constante en temps.
 - Le dealer connaît le secret par construction.
-- Ce dépôt contient la partie cryptographique. Les modules suivants sont prévus, pas encore ici : engagements de Pedersen, signature ECDSA, registre public (blockchain), interface.
+- Le contrat `CommitmentRegistry` n'a été testé que sur un réseau Hardhat local : pas de déploiement public, pas d'audit.
+- Le journal Python (`ledger.py`) et le registre de billets sont en mémoire : rien n'est conservé après un redémarrage.
+- Les engagements de Pedersen ne sont pas implémentés.
 
 ## Feuille de route
 
+Déjà fait : authentification ECDSA avec le secret reconstruit, preuve de fraude et disqualification du dealer, contrat de registre public (Hardhat local), billets à usage unique, interface web locale, benchmark de Feldman.
+
 1. Engagements de Pedersen (confidentialité parfaite) et benchmark Feldman contre Pedersen.
-2. Authentification par signature ECDSA avec le secret reconstruit.
-3. Registre public : engagements publiés, preuve de fraude, disqualification du dealer.
-4. Interface pour le dealer et les participants.
+2. Stockage persistant du journal et des billets.
+3. Déploiement du contrat sur un réseau de test public, après audit.
 
 ## Références
 

@@ -97,13 +97,7 @@ def generate_feldman_commitments(coeffs, C, G):
 
 
 def verify_share(share, commitments, C, G, n_participants=None):
-    """
-    Vérifie qu'une part (x, y) est valide par rapport aux engagements publics de Feldman.
-    Vérification : y * G == Somme( x^j * C_j )
-    Les entrées sont validées d'abord : engagements sur la courbe (non infinis, cofacteur 1),
-    indice et part dans leurs bornes. Toute entrée invalide renvoie False (jamais d'exception
-    dépendant du secret).
-    """
+ 
     try:
         x, y = share
         if type(x) is not int or type(y) is not int:

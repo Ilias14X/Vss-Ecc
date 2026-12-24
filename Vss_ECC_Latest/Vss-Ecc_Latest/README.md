@@ -68,6 +68,15 @@ En plus de l'anti-rejeu, une authentification exige un **billet** : un jeton sig
 
 `tests/test_scenarios.py` : (1) nominal, (2) participant malveillant, (3) seuil insuffisant (k − 1 parts), (4) dealer malveillant (part invalide, accusation fausse ou forgée, équivocation, degré trop élevé), (5) traçabilité (journal chaîné, rédaction, altération détectée). Le contrat est testé dans `hardhat/test/registry.test.js`.
 
+## Tests complémentaires
+
+- `tests/test_complementaires.py` (20 tests : 17 passent, 3 `xfail` qui documentent des défauts connus) : bornes du secret, parts et engagements hors normes, propriétés aléatoires, limite de confidentialité de Feldman.
+- `hardhat/test/registry_bornes.test.js` (7 tests) : cas limites du contrat et appels hors séquence.
+- `timing_test.py` : test de temps constant (Welch) sur le calcul des engagements ; résultat dans `resultats_tests/`.
+- `hardhat/scripts/gas.js` : gas pour cinq couples (k, n) et six opérations (vecteurs générés par `hardhat/gen_vectors.py`).
+
+Défauts connus, marqués `xfail(strict=True)` : secret = 0 (C₀ est le point à l'infini, donc aucune part honnête n'est acceptée) ; `verify_share(None, ...)` lève `TypeError` au lieu de renvoyer `False` ; une liste d'engagements vide accepte la part (1, 0).
+
 ## Contrat Solidity
 
 ```bash

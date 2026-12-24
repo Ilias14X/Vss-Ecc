@@ -35,6 +35,9 @@ def check_params(t, n_participants):
 
 def random_coefficient(prime):
     """
+    random values of a 
+
+
     Coefficient uniforme dans [0, prime - 1], zéro INCLUS (secrets.randbelow).
     RUSTSEC-2024-0398 (crate Rust `sharks`) : les coefficients étaient tirés dans [1, 255] au lieu
     de [0, 255] ; en repartageant un même secret, un attaquant écarte des valeurs possibles.
@@ -104,6 +107,8 @@ def verify_share(share, commitments, C, G, n_participants=None):
             return False
         if not (1 <= x and (n_participants is None or x <= n_participants)):
             return False
+
+        
         if not (0 <= y < C.n):
             return False
         for c in commitments:

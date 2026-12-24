@@ -27,7 +27,7 @@ def setup_session(sid="s1"):
     comms = generate_feldman_commitments(coeffs, P256, P256.G)
     chash = fraud.commit_hash(comms)
     L.append(dealer, sid, "DEAL", {"k": K, "n": N, "commit_hash": chash,
-                                   "commitments": [[hex(x), hex(y)] for x, y in comms]})
+                                   "commitments": [[hex(x), hex(y)] for x, y in comms]}) # type: ignore
     return L, dealer, parts, secret, coeffs, shares, comms, chash
 
 

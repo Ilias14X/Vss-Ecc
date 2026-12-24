@@ -1,0 +1,79 @@
+RÉSULTATS DES TESTS - dépôt Ilias14X/Vss-Ecc, exécutés le 2026-12-18 (Python 3.13.18, Node v22.23.5)
+
+=== 1. Tests Python : python3 -m pytest -v tests ===
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/vss-ecc/Vss_ECC_Latest/Vss-Ecc_Latest
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 40 items
+tests/test_gui.py::test_toutes_les_verifications_passent PASSED          [  2%]
+tests/test_gui.py::test_api_params_et_partage PASSED                     [  5%]
+tests/test_gui.py::test_serveur_http PASSED                              [  7%]
+tests/test_scenarios.py::test_cas1_nominal PASSED                        [ 10%]
+tests/test_scenarios.py::test_cas2_participant_malveillant PASSED        [ 12%]
+tests/test_scenarios.py::test_cas3_seuil_insuffisant PASSED              [ 15%]
+tests/test_scenarios.py::test_cas3_k_moins_1_parts_ne_revelent_rien PASSED [ 17%]
+tests/test_scenarios.py::test_cas4_dealer_malveillant_part_invalide PASSED [ 20%]
+tests/test_scenarios.py::test_cas4_fausse_accusation_et_accusation_forgee PASSED [ 22%]
+tests/test_scenarios.py::test_cas4_equivocation_et_polynome_de_degre_trop_eleve PASSED [ 25%]
+tests/test_scenarios.py::test_cas5_tracabilite PASSED                    [ 27%]
+tests/test_security.py::test_couples_valides[3-4] PASSED                 [ 30%]
+tests/test_security.py::test_couples_valides[3-6] PASSED                 [ 32%]
+tests/test_security.py::test_couples_valides[4-8] PASSED                 [ 35%]
+tests/test_security.py::test_couples_valides[5-10] PASSED                [ 37%]
+tests/test_security.py::test_couples_valides[10-20] PASSED               [ 40%]
+tests/test_security.py::test_couples_valides[20-50] PASSED               [ 42%]
+tests/test_security.py::test_couples_rejetes[3-5] PASSED                 [ 45%]
+tests/test_security.py::test_couples_rejetes[5-9] PASSED                 [ 47%]
+tests/test_security.py::test_couples_rejetes[11-21] PASSED               [ 50%]
+tests/test_security.py::test_couples_rejetes[3-7] PASSED                 [ 52%]
+tests/test_security.py::test_couples_rejetes[2-7] PASSED                 [ 55%]
+tests/test_security.py::test_couples_rejetes[4-4] PASSED                 [ 57%]
+tests/test_security.py::test_couples_rejetes[2-1] PASSED                 [ 60%]
+tests/test_security.py::test_couples_rejetes[1-5] PASSED                 [ 62%]
+tests/test_security.py::test_couples_rejetes[0-5] PASSED                 [ 65%]
+tests/test_security.py::test_types_et_bornes PASSED                      [ 67%]
+tests/test_security.py::test_p256_cofacteur_1_et_ordre PASSED            [ 70%]
+tests/test_security.py::test_point_valide_accepte_et_ordre_complet PASSED [ 72%]
+tests/test_security.py::test_points_invalides_rejetes PASSED             [ 75%]
+tests/test_security.py::test_attaque_courbe_invalide PASSED              [ 77%]
+tests/test_security.py::test_engagement_malveillant_refuse_par_verify PASSED [ 80%]
+tests/test_security.py::test_parts_invalides_refusees PASSED             [ 82%]
+tests/test_security.py::test_reconstruction_ok PASSED                    [ 85%]
+tests/test_security.py::test_rustsec_2024_0398_zero_possible_et_uniforme PASSED [ 87%]
+tests/test_security.py::test_anti_rejeu PASSED                           [ 90%]
+tests/test_tickets.py::test_billet_valide_une_seule_fois PASSED          [ 92%]
+tests/test_tickets.py::test_billet_refuse_si_signature_invalide_ou_modifie PASSED [ 95%]
+tests/test_tickets.py::test_billet_lie_a_la_session_au_titulaire_et_a_l_expiration PASSED [ 97%]
+tests/test_tickets.py::test_deux_billets_distincts PASSED                [100%]
+============================== 40 passed in 1.31s ==============================
+
+=== 2. Tests Hardhat : npx hardhat test ===
+  CommitmentRegistry
+    ✔ rejette tout couple avec (n-1) mod (k-1) = 0 : (3,5), (5,9), (11,21), (2,7), (4,4)
+    ✔ accepte un couple dont le reste (n-1) mod (k-1) est non nul : (3,6)
+    ✔ refuse un engagement hors courbe
+    ✔ Cas 1 nominal : billet consommé, signature ECDSA vérifiée par le contrat (61ms)
+    ✔ billet à usage unique : le second usage est refusé
+    ✔ billet lié au titulaire : un autre compte ne peut pas l'utiliser
+    ✔ billet non signé par le dealer, expiré ou lié à une autre session : refusé
+    ✔ billet dépensé même si la signature d'authentification est refusée (une tentative par billet)
+    ✔ Cas 4 dealer malveillant : preuve de fraude, disqualification automatique
+    ✔ fausse accusation (part valide) et accusation sans signature du dealer : refusées (62ms)
+    ✔ équivocation : engagements signés différents de ceux publiés
+    ✔ fenêtre d'accusation mesurée en blocs
+    ✔ Cas 5 traçabilité : chaque phase laisse un événement, dans l'ordre
+  13 passing (2s)
+
+=== 3. Gas : npx hardhat run scripts/gas.js (gas par transaction, réseau Hardhat local) ===
+deploy 1816057
+(3,6) deal 113078 | authenticate+billet 522812 | accuse 430218
+(4,8) deal 119220 | authenticate+billet 538919 | accuse 474399
+
+=== 4. Benchmark Feldman (bench_feldman.json du dépôt, ms : moyenne, écart-type, 5 répétitions) ===
+(k,n)=(3,6) (n-1) mod (k-1)=1 | partage [0.01, 0.01] | engagements [14.88, 0.15] | verif 1 part [5.11, 0.03] | verif n parts [29.71, 0.32] | reconstruction [0.01, 0.0] | 99 octets
+(k,n)=(5,10) (n-1) mod (k-1)=1 | partage [0.01, 0.0] | engagements [24.39, 0.13] | verif 1 part [5.25, 0.15] | verif n parts [53.99, 0.66] | reconstruction [0.01, 0.0] | 165 octets
+(k,n)=(11,22) (n-1) mod (k-1)=1 | partage [0.04, 0.0] | engagements [53.99, 0.98] | verif 1 part [6.0, 0.13] | verif n parts [176.49, 0.4] | reconstruction [0.03, 0.01] | 363 octets
+(k,n)=(21,42) (n-1) mod (k-1)=1 | partage [0.11, 0.02] | engagements [113.88, 20.84] | verif 1 part [8.37, 0.06] | verif n parts [853.12, 12.69] | reconstruction [0.12, 0.01] | 693 octets
+(k,n)=(51,102) (n-1) mod (k-1)=1 | partage [0.56, 0.03] | engagements [251.8, 0.77] | verif 1 part [25.54, 0.38] | verif n parts non mesuré | reconstruction [0.93, 0.05] | 1683 octets

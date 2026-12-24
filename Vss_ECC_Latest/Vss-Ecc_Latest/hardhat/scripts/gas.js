@@ -20,6 +20,17 @@ const V = require("../test/vectors.json");
     const bad = BigInt(S.shares["2"]) + 1n;
     const ps = dealer.signingKey.sign(await reg.shareDigest(id, 2, bad, hash));
     const f = await (await reg.connect(alice).accuse(id, 2, bad, S.commitments, ps.v, ps.r, ps.s)).wait();
-    console.log(`(${S.t},${S.n}) deal ${d.gasUsed} | authenticate+billet ${a.gasUsed} | accuse ${f.gasUsed}`);
+    // équivocation, plainte et enregistrement d'action sur des sessions séparées (accuse a disqualifié la première)
+    const id2 = ethers.id("gas-eq" + key);
+    await (await reg.connect(dealer).deal(id2, S.t, S.n, 1000, S.commitments)).wait();
+    const other = ethers.id("autres engagements");
+    const es = dealer.signingKey.sign(await reg.shareDigest(id2, 4, BigInt(S.shares["4"]), other));
+    const e = await (await reg.accuseEquivocation(id2, 4, BigInt(S.shares["4"]), other, es.v, es.r, es.s)).wait();
+    const id3 = ethers.id("gas-pl" + key);
+    await (await reg.connect(dealer).deal(id3, S.t, S.n, 1000, S.commitments)).wait();
+    const c = await (await reg.connect(alice).complain(id3, 2, ethers.id("invalid_share"))).wait();
+    const r = await (await reg.connect(alice).record(id3, 1, ethers.id("VERIFY_OK:1"))).wait();
+    console.log(`(${S.t},${S.n}) deal ${d.gasUsed} | authenticate+billet ${a.gasUsed} | accuse ${f.gasUsed} | ` +
+      `accuseEquivocation ${e.gasUsed} | complain ${c.gasUsed} | record ${r.gasUsed}`);
   }
 })();

@@ -1,0 +1,86 @@
+RÉSULTATS DES TESTS COMPLÉMENTAIRES - exécutés le 2026-12-19 (Python 3.13.18, Node v22.23.5)
+
+=== 1. Tests Python complémentaires : python3 -m pytest -v tests/test_complementaires.py ===
+============================= test session starts ==============================
+
+cachedir: .pytest_cache
+rootdir: /home/claude/vss-ecc/Vss_ECC_Latest/Vss-Ecc_Latest
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 20 items
+tests/test_complementaires.py::test_secret_aux_bornes_valides[1] PASSED  [  5%]
+tests/test_complementaires.py::test_secret_aux_bornes_valides[115792089210356248762697446949407573529996955224135760342422259061068512044368] PASSED [ 10%]
+tests/test_complementaires.py::test_secret_hors_bornes_refuse[-1] PASSED [ 15%]
+tests/test_complementaires.py::test_secret_hors_bornes_refuse[115792089210356248762697446949407573529996955224135760342422259061068512044369] PASSED [ 20%]
+tests/test_complementaires.py::test_secret_hors_bornes_refuse[115792089210356248762697446949407573529996955224135760342422259061068512044370] PASSED [ 25%]
+tests/test_complementaires.py::test_secret_hors_bornes_refuse[1.5] PASSED [ 30%]
+tests/test_complementaires.py::test_secret_hors_bornes_refuse[7] PASSED  [ 35%]
+tests/test_complementaires.py::test_secret_hors_bornes_refuse[None] PASSED [ 40%]
+tests/test_complementaires.py::test_secret_zero_les_parts_honnetes_sont_acceptees XFAIL [ 45%]
+tests/test_complementaires.py::test_parts_hors_normes_refusees PASSED    [ 50%]
+tests/test_complementaires.py::test_verify_share_renvoie_false_pour_une_part_non_tuple XFAIL [ 55%]
+tests/test_complementaires.py::test_nombre_d_engagements_incorrect_refuse PASSED [ 60%]
+tests/test_complementaires.py::test_liste_d_engagements_vide_ne_valide_rien XFAIL [ 65%]
+tests/test_complementaires.py::test_tout_sous_ensemble_de_k_parts_redonne_le_secret[3-4] PASSED [ 70%]
+tests/test_complementaires.py::test_tout_sous_ensemble_de_k_parts_redonne_le_secret[3-6] PASSED [ 75%]
+tests/test_complementaires.py::test_tout_sous_ensemble_de_k_parts_redonne_le_secret[4-8] PASSED [ 80%]
+tests/test_complementaires.py::test_tout_sous_ensemble_de_k_parts_redonne_le_secret[5-10] PASSED [ 85%]
+tests/test_complementaires.py::test_tout_sous_ensemble_de_k_parts_redonne_le_secret[10-20] PASSED [ 90%]
+tests/test_complementaires.py::test_toute_alteration_d_une_part_est_detectee PASSED [ 95%]
+tests/test_complementaires.py::test_c0_permet_de_verifier_une_hypothese_sur_le_secret PASSED [100%]
+=========================== short test summary info ============================
+XFAIL tests/test_complementaires.py::test_secret_zero_les_parts_honnetes_sont_acceptees - secret = 0 : C_0 = 0·G est le point à l'infini, que verify_share rejette ; aucune part honnête n'est acceptée
+XFAIL tests/test_complementaires.py::test_verify_share_renvoie_false_pour_une_part_non_tuple - verify_share(None, ...) lève TypeError au lieu de renvoyer False, contrairement à ce que dit sa docstring
+XFAIL tests/test_complementaires.py::test_liste_d_engagements_vide_ne_valide_rien - liste d'engagements vide : la part (1, 0) est acceptée car les deux côtés de l'équation valent l'infini ; verify_share ne contrôle pas len(engagements)
+======================== 17 passed, 3 xfailed in 0.64s =========================
+
+=== 2. Suite Python complète : python3 -m pytest -q tests ===
+57 passed, 3 xfailed in 1.74s
+
+=== 3. Tests Hardhat complets (13 d'origine + 7 de cas limites) : npx hardhat test ===
+  CommitmentRegistry
+    ✔ rejette tout couple avec (n-1) mod (k-1) = 0 : (3,5), (5,9), (11,21), (2,7), (4,4)
+    ✔ accepte un couple dont le reste (n-1) mod (k-1) est non nul : (3,6)
+    ✔ refuse un engagement hors courbe
+    ✔ Cas 1 nominal : billet consommé, signature ECDSA vérifiée par le contrat
+    ✔ billet à usage unique : le second usage est refusé
+    ✔ billet lié au titulaire : un autre compte ne peut pas l'utiliser
+    ✔ billet non signé par le dealer, expiré ou lié à une autre session : refusé
+    ✔ billet dépensé même si la signature d'authentification est refusée (une tentative par billet)
+    ✔ Cas 4 dealer malveillant : preuve de fraude, disqualification automatique
+    ✔ fausse accusation (part valide) et accusation sans signature du dealer : refusées (59ms)
+    ✔ équivocation : engagements signés différents de ceux publiés
+    ✔ fenêtre d'accusation mesurée en blocs
+    ✔ Cas 5 traçabilité : chaque phase laisse un événement, dans l'ordre
+  CommitmentRegistry : cas limites
+    ✔ une session ne peut pas être créée deux fois avec le même identifiant
+    ✔ engagements de longueur incorrecte : refusés (trop courts ou trop longs)
+    ✔ appels sur une session inconnue : refusés
+    ✔ plainte avec un indice hors bornes (0 ou n+1) : refusée
+    ✔ une accusation répétée est refusée une fois le dealer disqualifié
+    ✔ authentification avec d'autres engagements que ceux publiés : refusée
+    ✔ équivocation avec l'empreinte déjà publiée : refusée (rien à prouver)
+  20 passing (1s)
+
+=== 4. Gas par transaction, 5 couples (k, n) : npx hardhat run scripts/gas.js ===
+deploy 1816057
+(3,6) deal 113106 | authenticate+billet 524045 | accuse 429090 | accuseEquivocation 40286 | complain 29116 | record 26858
+(4,8) deal 119264 | authenticate+billet 527986 | accuse 471655 | accuseEquivocation 40310 | complain 29116 | record 26858
+(5,10) deal 125474 | authenticate+billet 533959 | accuse 494745 | accuseEquivocation 40310 | complain 29116 | record 26858
+(11,22) deal 162268 | authenticate+billet 543562 | accuse 630359 | accuseEquivocation 40310 | complain 29116 | record 26858
+(21,42) deal 223448 | authenticate+billet 525601 | accuse 840798 | accuseEquivocation 40298 | complain 29116 | record 26858
+
+=== 5. Test de temps constant : python3 timing_test.py 300 ===
+{
+ "mesures_par_classe": 300,
+ "moyenne_ms": {
+  "A": 12.948,
+  "B": 16.082
+ },
+ "ecart_type_ms": {
+  "A": 0.206,
+  "B": 0.169
+ },
+ "t_welch": -203.7,
+ "ecart_relatif_pct": 24.2,
+ "temps_constant": false
+}

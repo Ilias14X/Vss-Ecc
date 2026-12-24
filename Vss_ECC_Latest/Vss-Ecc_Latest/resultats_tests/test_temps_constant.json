@@ -1,0 +1,14 @@
+{
+ "mesures_par_classe": 300,
+ "moyenne_ms": {
+  "A": 12.948,
+  "B": 16.082
+ },
+ "ecart_type_ms": {
+  "A": 0.206,
+  "B": 0.169
+ },
+ "t_welch": -203.7,
+ "ecart_relatif_pct": 24.2,
+ "temps_constant": false
+}

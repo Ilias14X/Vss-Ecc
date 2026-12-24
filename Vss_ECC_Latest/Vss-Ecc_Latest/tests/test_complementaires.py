@@ -1,5 +1,5 @@
 """Tests complémentaires : bornes du secret, parts et engagements hors normes, propriétés aléatoires,
-limite de confidentialité de Feldman. Les trois tests marqués xfail documentent des défauts constatés le
+limite de confidentialité de Feldman. Les deux tests marqués xfail documentent des défauts constatés le
 2026-12-19 ; ils passent en « xfailed » tant que le défaut existe, et échouent (XPASS strict) une fois corrigé,
 pour rappeler d'enlever le marqueur."""
 import itertools
@@ -71,8 +71,6 @@ def test_nombre_d_engagements_incorrect_refuse():
     assert not verify_share(shares[0], comms + [G], P256, G, 6)                    # k + 1 engagements
 
 
-@pytest.mark.xfail(strict=True, reason="liste d'engagements vide : la part (1, 0) est acceptée car les deux côtés "
-                                       "de l'équation valent l'infini ; verify_share ne contrôle pas len(engagements)")
 def test_liste_d_engagements_vide_ne_valide_rien():
     assert not verify_share((1, 0), [], P256, G, 6)
 

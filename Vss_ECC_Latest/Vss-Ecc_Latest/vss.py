@@ -35,9 +35,6 @@ def check_params(t, n_participants):
 
 def random_coefficient(prime):
     """
-    random values of a 
-
-
     Coefficient uniforme dans [0, prime - 1], zéro INCLUS (secrets.randbelow).
     RUSTSEC-2024-0398 (crate Rust `sharks`) : les coefficients étaient tirés dans [1, 255] au lieu
     de [0, 255] ; en repartageant un même secret, un attaquant écarte des valeurs possibles.
@@ -99,7 +96,7 @@ def generate_feldman_commitments(coeffs, C, G):
     return [mul(C, coeff, G) for coeff in coeffs]
 
 
-def verify_share(share, commitments, C, G, commitment, n_participants=None):
+def verify_share(share, commitments, C, G, n_participants=None):
  
     try:
         x, y = share
@@ -107,14 +104,10 @@ def verify_share(share, commitments, C, G, commitment, n_participants=None):
             return False
         if not (1 <= x and (n_participants is None or x <= n_participants)):
             return False
-
-        
         if not (0 <= y < C.n):
             return False
         if not commitments:
             return False
-        if not commitment:
-            return False 
         for c in commitments:
             validate_point(C, c)
         validate_point(C, G)
@@ -171,4 +164,4 @@ class ReplayGuard:
         if key in self._seen:
             return False
         self._seen.add(key)
-        return True
+        return True 

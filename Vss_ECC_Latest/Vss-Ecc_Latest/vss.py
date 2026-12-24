@@ -106,6 +106,8 @@ def verify_share(share, commitments, C, G, n_participants=None):
             return False
         if not (0 <= y < C.n):
             return False
+        if not commitments:
+            return False
         for c in commitments:
             validate_point(C, c)
         validate_point(C, G)

@@ -99,7 +99,7 @@ def generate_feldman_commitments(coeffs, C, G):
     return [mul(C, coeff, G) for coeff in coeffs]
 
 
-def verify_share(share, commitments, C, G, n_participants=None):
+def verify_share(share, commitments, C, G, commitment, n_participants=None):
  
     try:
         x, y = share
